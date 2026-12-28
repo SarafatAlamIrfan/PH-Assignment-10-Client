@@ -6,6 +6,7 @@ import { FiSearch, FiSliders } from "react-icons/fi";
 import OpportunityCard from "@/components/cards/OpportunityCard";
 import FilterChips from "@/components/ui/FilterChips";
 import SearchInput from "@/components/ui/SearchInput";
+import Pagination from "@/components/ui/Pagination";
 import EmptyState from "@/components/ui/EmptyState";
 import Loader from "@/components/ui/Loader";
 import useDebounce from "@/lib/useDebounce";
@@ -20,6 +21,8 @@ export default function OpportunityBrowser() {
   const [search, setSearch] = useState(params.get("search") || "");
   const [workTypes, setWorkTypes] = useState(list("workType"));
   const [industries, setIndustries] = useState(list("industry"));
+  const [sort, setSort] = useState(params.get("sort") || "newest");
+  const [page, setPage] = useState(Number(params.get("page")) || 1);
   const [showFilters, setShowFilters] = useState(false);
   const [data, setData] = useState({ opportunities: [], total: 0, totalPages: 0 });
   const [loading, setLoading] = useState(true);
@@ -30,18 +33,24 @@ export default function OpportunityBrowser() {
     if (debouncedSearch) query.set("search", debouncedSearch);
     if (workTypes.length) query.set("workType", workTypes.join(","));
     if (industries.length) query.set("industry", industries.join(","));
+    if (sort !== "newest") query.set("sort", sort);
+    if (page > 1) query.set("page", page);
     router.replace(`${pathname}${query.toString() ? `?${query}` : ""}`, { scroll: false });
 
-    query.set("limit", 30);
+    query.set("page", page);
+    query.set("limit", 9);
     setLoading(true);
     fetch(`/server/opportunities?${query}`)
       .then((res) => res.json())
       .then((result) => setData(result))
       .catch(() => setData({ opportunities: [], total: 0, totalPages: 0 }))
       .finally(() => setLoading(false));
-  }, [debouncedSearch, workTypes, industries, pathname, router]);
+  }, [debouncedSearch, workTypes, industries, sort, page, pathname, router]);
 
-  const resetPage = (setter) => (value) => setter(value);
+  const resetPage = (setter) => (value) => {
+    setter(value);
+    setPage(1);
+  };
 
   const filterCount = workTypes.length + industries.length;
 
@@ -55,6 +64,15 @@ export default function OpportunityBrowser() {
             placeholder="Search by role title or skill, e.g. React, Figma, SEO"
           />
           <div className="flex gap-3">
+            <select
+              className="select select-bordered"
+              value={sort}
+              onChange={(e) => resetPage(setSort)(e.target.value)}
+              aria-label="Sort opportunities"
+            >
+              <option value="newest">Newest first</option>
+              <option value="deadline">Deadline soonest</option>
+            </select>
             <button
               className="btn btn-outline"
               onClick={() => setShowFilters(!showFilters)}
@@ -81,6 +99,7 @@ export default function OpportunityBrowser() {
                 onClick={() => {
                   setWorkTypes([]);
                   setIndustries([]);
+                  setPage(1);
                 }}
               >
                 Clear filters
@@ -93,7 +112,9 @@ export default function OpportunityBrowser() {
       <p className="mt-6 text-sm text-base-content/60">
         {loading
           ? "Searching..."
-          : `${data.total} opportunit${data.total === 1 ? "y" : "ies"} found`}
+          : `${data.total} opportunit${data.total === 1 ? "y" : "ies"} found${
+              data.totalPages > 1 ? `, page ${page} of ${data.totalPages}` : ""
+            }`}
       </p>
 
       <div className="mt-4">
@@ -114,6 +135,16 @@ export default function OpportunityBrowser() {
         )}
       </div>
 
+      <div className="mt-10">
+        <Pagination
+          page={page}
+          totalPages={data.totalPages}
+          onChange={(p) => {
+            setPage(p);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      </div>
     </div>
   );
 }
