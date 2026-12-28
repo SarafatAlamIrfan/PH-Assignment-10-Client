@@ -14,9 +14,21 @@ export const metadata = {
     "StartupForge connects startup founders with developers, designers and marketers who want to build something new.",
 };
 
+// set the saved theme before the page paints (no flash)
+const themeScript = `
+try {
+  var t = localStorage.getItem("sf-theme");
+  if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "forge-dark" : "forge";
+  document.documentElement.setAttribute("data-theme", t);
+} catch (e) {}
+`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="forge">
+    <html lang="en" data-theme="forge" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-screen bg-base-200 text-base-content">
         {children}
       </body>
