@@ -4,6 +4,7 @@ import "@fontsource/instrument-sans/500.css";
 import "@fontsource/instrument-sans/600.css";
 import "@fontsource/instrument-sans/700.css";
 import "./globals.css";
+import { Toaster } from "react-hot-toast";
 
 export const metadata = {
   title: {
@@ -31,6 +32,12 @@ export default function RootLayout({ children }) {
       </head>
       <body className="min-h-screen bg-base-200 text-base-content">
         {children}
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            style: { borderRadius: "12px", fontSize: "14px" },
+          }}
+        />
       </body>
     </html>
   );
