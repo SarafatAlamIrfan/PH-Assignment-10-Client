@@ -10,12 +10,15 @@ import Pagination from "@/components/ui/Pagination";
 import EmptyState from "@/components/ui/EmptyState";
 import Loader from "@/components/ui/Loader";
 import useDebounce from "@/lib/useDebounce";
+import { useSession } from "@/lib/auth-client";
 import { INDUSTRIES, WORK_TYPES } from "@/lib/constants";
 
 export default function OpportunityBrowser() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const { data: session } = useSession();
+  const userSkills = session?.user?.role === "collaborator" ? session.user.skills : null;
 
   const list = (key) => params.get(key)?.split(",").filter(Boolean) || [];
   const [search, setSearch] = useState(params.get("search") || "");
@@ -129,7 +132,7 @@ export default function OpportunityBrowser() {
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {data.opportunities.map((opportunity) => (
-              <OpportunityCard key={opportunity._id} opportunity={opportunity} />
+              <OpportunityCard key={opportunity._id} opportunity={opportunity} userSkills={userSkills} />
             ))}
           </div>
         )}

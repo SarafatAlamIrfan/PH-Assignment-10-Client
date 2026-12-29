@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { FiBriefcase, FiCalendar, FiClock, FiDollarSign, FiMapPin, FiUsers } from "react-icons/fi";
 import { serverFetch } from "@/lib/server-api";
 import { deadlineLabel, formatDate } from "@/lib/utils";
+import ApplyPanel from "./ApplyPanel";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -75,6 +76,7 @@ export default async function OpportunityDetailsPage({ params }) {
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+          <ApplyPanel opportunity={opportunity} closed={deadline.closed} />
           <div className="rounded-box border border-base-300 bg-base-100 p-6">
             <ul className="space-y-4">
               {facts.map((fact) => (
