@@ -7,6 +7,7 @@ import { useSession } from "@/lib/auth-client";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./UserMenu";
+import NotificationBell from "./NotificationBell";
 
 const links = [
   { name: "Home", href: "/" },
@@ -70,6 +71,7 @@ export default function Navbar() {
             <span className="loading loading-spinner loading-sm text-primary" />
           ) : user ? (
             <>
+              <NotificationBell />
               <Link href="/dashboard" className="btn btn-sm btn-ghost hidden md:inline-flex">
                 Dashboard
               </Link>

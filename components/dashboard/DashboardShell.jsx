@@ -6,6 +6,7 @@ import { FiMenu, FiArrowLeft } from "react-icons/fi";
 import Logo from "@/components/layout/Logo";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import UserMenu from "@/components/layout/UserMenu";
+import NotificationBell from "@/components/layout/NotificationBell";
 import { dashboardNav, profileLink } from "@/lib/dashboard-nav";
 import { avatarFallback } from "@/lib/utils";
 
@@ -38,6 +39,7 @@ export default function DashboardShell({ user, children }) {
           </div>
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />
+            <NotificationBell />
             <UserMenu user={user} />
           </div>
         </header>
