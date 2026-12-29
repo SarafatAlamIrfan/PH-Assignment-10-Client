@@ -4,6 +4,7 @@ import { FiCalendar, FiGlobe, FiMapPin, FiUsers } from "react-icons/fi";
 import { serverFetch } from "@/lib/server-api";
 import { avatarFallback, formatDate } from "@/lib/utils";
 import OpportunityCard from "@/components/cards/OpportunityCard";
+import BookmarkButton from "@/components/cards/BookmarkButton";
 import EmptyState from "@/components/ui/EmptyState";
 
 export async function generateMetadata({ params }) {
@@ -43,6 +44,7 @@ export default async function StartupDetailsPage({ params }) {
                 <span className="rounded-full bg-base-200 px-3 py-1 font-medium">{startup.funding_stage}</span>
               </div>
             </div>
+            <BookmarkButton startupId={startup._id} />
           </div>
 
           <section className="mt-8">
