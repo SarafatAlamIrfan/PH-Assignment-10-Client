@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { FiCheck, FiEye, FiEyeOff, FiX } from "react-icons/fi";
 import { signUp } from "@/lib/auth-client";
+import { getToken } from "@/lib/api";
 import GoogleButton from "@/components/forms/GoogleButton";
 import ImageUpload from "@/components/ui/ImageUpload";
 
@@ -54,6 +55,7 @@ export default function RegisterForm() {
       return;
     }
 
+    await getToken();
     toast.success("Account created, welcome to StartupForge");
     router.push(role === "founder" ? "/dashboard/founder/startup" : "/dashboard");
     router.refresh();

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FiMenu } from "react-icons/fi";
+import { useSession } from "@/lib/auth-client";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
+import UserMenu from "./UserMenu";
 
 const links = [
   { name: "Home", href: "/" },
@@ -14,6 +16,8 @@ const links = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { data: session, isPending } = useSession();
+  const user = session?.user;
 
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -41,6 +45,16 @@ export default function Navbar() {
               className="menu dropdown-content z-50 mt-3 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
             >
               {navItems}
+              {user && (
+                <>
+                  <li>
+                    <Link href="/dashboard">Dashboard</Link>
+                  </li>
+                  <li>
+                    <Link href="/dashboard/profile">Profile</Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
           <Logo />
@@ -52,12 +66,25 @@ export default function Navbar() {
 
         <div className="navbar-end gap-2">
           <ThemeToggle />
-          <Link href="/login" className="btn btn-sm btn-ghost">
-            Login
-          </Link>
-          <Link href="/register" className="btn btn-sm btn-primary hidden sm:inline-flex">
-            Join now
-          </Link>
+          {isPending ? (
+            <span className="loading loading-spinner loading-sm text-primary" />
+          ) : user ? (
+            <>
+              <Link href="/dashboard" className="btn btn-sm btn-ghost hidden md:inline-flex">
+                Dashboard
+              </Link>
+              <UserMenu user={user} />
+            </>
+          ) : (
+            <>
+              <Link href="/login" className="btn btn-sm btn-ghost">
+                Login
+              </Link>
+              <Link href="/register" className="btn btn-sm btn-primary hidden sm:inline-flex">
+                Join now
+              </Link>
+            </>
+          )}
         </div>
       </nav>
     </header>

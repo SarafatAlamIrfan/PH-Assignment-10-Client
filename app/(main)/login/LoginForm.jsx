@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { signIn } from "@/lib/auth-client";
+import { getToken } from "@/lib/api";
 import GoogleButton from "@/components/forms/GoogleButton";
 
 // only allow redirects inside this site
@@ -37,6 +38,7 @@ export default function LoginForm() {
       return;
     }
 
+    await getToken();
     toast.success("Welcome back");
     router.push(redirect);
     router.refresh();
